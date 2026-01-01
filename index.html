@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM 2026: PERFECTED</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Share Tech Mono', monospace;
+            user-select: none;
+        }
+
+        /* --- RESTORED CRT & GLITCH EFFECTS --- */
+        .crt::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .glitch-active {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite;
+            transform: translate3d(0, 0, 0);
+            color: red !important;
+            text-shadow: 2px 2px #00ff00, -2px -2px #ff00ff;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        #terminal { z-index: 10; }
+        #world { position: fixed; inset: 0; z-index: 1; opacity: 0; transition: opacity 1s; }
+        
+        #overlay {
+            z-index: 20;
+            transition: opacity 1s ease-in-out;
+            pointer-events: none;
+        }
+        
+        .interactive-btn { pointer-events: auto; cursor: pointer; }
+
+        /* Neon Glows */
+        .neon-white { text-shadow: 0 0 10px #ffffff, 0 0 30px #ffffff; }
+        .neon-blue { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
+
+        .scanline-bar {
+            width: 100%; height: 100px; z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(0, 255, 0, 0.2) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1; position: absolute; bottom: 100%;
+            animation: scanline 10s linear infinite;
+        }
+        @keyframes scanline { 0% { bottom: 100%; } 100% { bottom: -100px; } }
+    </style>
+</head>
+<body class="crt text-green-500 overflow-hidden bg-black">
+
+    <!-- Audio Blocker -->
+    <div id="click-blocker" class="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center cursor-pointer">
+        <div class="text-center animate-pulse">
+            <h1 class="text-2xl font-bold mb-2 font-mono text-white">[ SYSTEM LOCKED ]</h1>
+            <p class="text-green-400 font-mono">CLICK TO INITIALIZE AUDIO ENGINE</p>
+        </div>
+    </div>
+
+    <!-- 3D World -->
+    <div id="world"></div>
+
+    <!-- Terminal Phase (Restored) -->
+    <div id="terminal" class="absolute inset-0 flex flex-col items-center justify-center p-6 bg-black">
+        <div class="scanline-bar"></div>
+        <div class="max-w-3xl w-full font-mono text-lg md:text-xl leading-relaxed">
+            <div id="console-output" class="min-h-[200px] mb-6"></div>
+            
+            <div id="action-area" class="opacity-0 transition-opacity duration-1000 border-t border-green-900 pt-6 mt-4">
+                <div class="flex flex-col md:flex-row items-center gap-4 justify-between bg-green-900/10 p-4 border border-green-500/30 rounded">
+                    <div class="text-sm text-green-300">
+                        STATUS: <span class="text-red-500 blink">CRITICAL UPDATE REQUIRED</span><br>
+                        PATCH: YEAR.2026.v1
+                    </div>
+                    <button id="update-btn" class="interactive-btn px-8 py-3 bg-green-500 text-black font-bold hover:bg-white hover:text-black hover:shadow-[0_0_20px_rgba(0,255,0,0.8)] transition-all uppercase tracking-widest border border-transparent">
+                        INSTALL 2026
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Overlay (Restored) -->
+    <div id="overlay" class="absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <div class="text-center transform transition-transform duration-1000 hover:scale-105">
+            <h1 class="text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 neon-white" style="font-family: 'Orbitron'; -webkit-text-stroke: 1px rgba(255,255,255,0.5);">
+                2026
+            </h1>
+            <h2 class="text-2xl md:text-4xl text-white font-light tracking-[0.8em] mt-4 neon-blue uppercase">
+                Future Loaded
+            </h2>
+        </div>
+        
+        <div class="absolute bottom-10 flex flex-col items-center gap-2">
+            <p class="text-xs text-gray-500 font-mono">SOUND ENGINE: ONLINE // VISUALS: MAX</p>
+            <button onclick="manualFirework()" class="interactive-btn px-6 py-2 border border-white/20 text-white/50 hover:bg-white/10 hover:text-white rounded-full text-xs tracking-widest transition-all">
+                TAP FOR FIREWORKS
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- AUDIO ENGINE ---
+        const AudioEngine = {
+            ctx: null,
+            init: function() {
+                window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+            },
+            playTyping: function() {
+                if(!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800 + Math.random()*200, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.05);
+            },
+            playExplosion: function() {
+                if(!this.ctx) return;
+                const t = this.ctx.currentTime;
+                // Noise
+                const bufferSize = this.ctx.sampleRate * 0.5;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                
+                // Low boom filter
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(800, t);
+                filter.frequency.exponentialRampToValueAtTime(10, t + 0.5);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.8, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start();
+            },
+            playGlitch: function() {
+                if(!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(50, this.ctx.currentTime + 0.3);
+                const gain = this.ctx.createGain();
+                gain.gain.value = 0.2;
+                gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime+0.3);
+            }
+        };
+
+        // --- VISUAL ENGINE ---
+        const VisualEngine = {
+            scene: null, camera: null, renderer: null,
+            stars: null, warpSpeed: false,
+            fireworks: [],
+            shockwaves: [],
+            
+            init: function() {
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.FogExp2(0x000000, 0.0015);
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+                this.camera.position.z = 100;
+                this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                document.getElementById('world').appendChild(this.renderer.domElement);
+
+                // Stars
+                const geometry = new THREE.BufferGeometry();
+                const vertices = [];
+                for(let i=0; i<3000; i++) {
+                    vertices.push((Math.random()-0.5)*2000, (Math.random()-0.5)*2000, (Math.random()-0.5)*2000);
+                }
+                geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+                this.stars = new THREE.Points(geometry, new THREE.PointsMaterial({color:0xffffff, size: 1.5}));
+                this.scene.add(this.stars);
+
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                this.animate();
+            },
+
+            addFirework: function(x, y, z) {
+                AudioEngine.playExplosion();
+                
+                // Particles
+                const geometry = new THREE.BufferGeometry();
+                const count = 100;
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                const velocities = [];
+                const color = new THREE.Color().setHSL(Math.random(), 0.8, 0.6);
+                
+                for(let i=0; i<count; i++) {
+                    positions[i*3] = x; positions[i*3+1] = y; positions[i*3+2] = z;
+                    colors[i*3] = color.r; colors[i*3+1] = color.g; colors[i*3+2] = color.b;
+                    const theta = Math.random()*Math.PI*2, phi = Math.random()*Math.PI;
+                    const speed = 1 + Math.random()*2;
+                    velocities.push({
+                        x: speed*Math.sin(phi)*Math.cos(theta),
+                        y: speed*Math.sin(phi)*Math.sin(theta),
+                        z: speed*Math.cos(phi)
+                    });
+                }
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                const points = new THREE.Points(geometry, new THREE.PointsMaterial({size: 3, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true}));
+                this.scene.add(points);
+                this.fireworks.push({mesh: points, velocities: velocities, life: 1.0});
+
+                // Shockwave
+                const ring = new THREE.Mesh(
+                    new THREE.RingGeometry(0.1, 0.5, 32),
+                    new THREE.MeshBasicMaterial({color: color, side: THREE.DoubleSide, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending})
+                );
+                ring.position.set(x,y,z);
+                ring.lookAt(this.camera.position);
+                this.scene.add(ring);
+                this.shockwaves.push({mesh: ring, scale: 1, opacity: 0.8});
+            },
+
+            animate: function() {
+                requestAnimationFrame(() => this.animate());
+
+                // Warp Speed Logic (Restored)
+                if(this.warpSpeed) {
+                    const pos = this.stars.geometry.attributes.position.array;
+                    for(let i=2; i<pos.length; i+=3) {
+                        pos[i] += 40;
+                        if(pos[i]>1000) pos[i] = -1000;
+                    }
+                    this.stars.geometry.attributes.position.needsUpdate = true;
+                    this.stars.scale.z = 20; // Stretch effect
+                } else {
+                    this.stars.rotation.y += 0.001;
+                    this.stars.scale.z = 1;
+                }
+
+                // Fireworks Logic (With Fix)
+                for(let i = this.fireworks.length - 1; i >= 0; i--) {
+                    const fw = this.fireworks[i];
+                    fw.life -= 0.02;
+                    fw.mesh.material.opacity = fw.life;
+                    const pos = fw.mesh.geometry.attributes.position.array;
+                    
+                    if(fw.life <= 0) {
+                        this.scene.remove(fw.mesh);
+                        fw.mesh.geometry.dispose();
+                        fw.mesh.material.dispose();
+                        this.fireworks.splice(i, 1);
+                        continue;
+                    }
+
+                    for(let j=0; j<fw.velocities.length; j++) {
+                        pos[j*3] += fw.velocities[j].x;
+                        pos[j*3+1] += fw.velocities[j].y;
+                        pos[j*3+2] += fw.velocities[j].z;
+                        fw.velocities[j].y -= 0.03; // Gravity
+                        fw.velocities[j].x *= 0.98; fw.velocities[j].y *= 0.98; fw.velocities[j].z *= 0.98; // Drag
+                    }
+                    fw.mesh.geometry.attributes.position.needsUpdate = true;
+                }
+
+                // Shockwave Logic (The CRITICAL FIX)
+                for(let i = this.shockwaves.length - 1; i >= 0; i--) {
+                    const sw = this.shockwaves[i];
+                    sw.scale += 2;
+                    sw.opacity -= 0.04;
+                    
+                    if(sw.opacity <= 0) {
+                        this.scene.remove(sw.mesh);
+                        sw.mesh.geometry.dispose();
+                        sw.mesh.material.dispose();
+                        this.shockwaves.splice(i, 1); // Fixed the typo here
+                        continue;
+                    }
+                    
+                    sw.mesh.scale.set(sw.scale, sw.scale, 1);
+                    sw.mesh.material.opacity = sw.opacity;
+                }
+
+                this.renderer.render(this.scene, this.camera);
+            }
+        };
+
+        // --- MAIN SEQUENCE ---
+        const terminalOutput = document.getElementById('console-output');
+        const updateBtn = document.getElementById('update-btn');
+        const clickBlocker = document.getElementById('click-blocker');
+
+        const consoleLines = [
+            "Initializing Bios...",
+            "Loading Kernel v20.25...",
+            "[ERROR] Year 2025 cycle complete.",
+            "Scanning for updates...",
+            "Found: SYSTEM_2026_GOLD_MASTER"
+        ];
+        let lineIndex = 0;
+
+        clickBlocker.addEventListener('click', () => {
+            AudioEngine.init();
+            clickBlocker.style.opacity = '0';
+            setTimeout(() => clickBlocker.remove(), 500);
+            typeNextLine();
+        });
+
+        function typeNextLine() {
+            if (lineIndex >= consoleLines.length) {
+                document.getElementById('action-area').classList.remove('opacity-0');
+                return;
+            }
+            const line = consoleLines[lineIndex];
+            const p = document.createElement('div');
+            p.className = line.includes("[ERROR]") ? 'mb-2 text-red-500' : 'mb-2 text-green-500';
+            terminalOutput.appendChild(p);
+
+            let charIndex = 0;
+            const typeInterval = setInterval(() => {
+                p.textContent += line[charIndex];
+                AudioEngine.playTyping();
+                charIndex++;
+                if(charIndex >= line.length) {
+                    clearInterval(typeInterval);
+                    lineIndex++;
+                    setTimeout(typeNextLine, 100); // Faster typing
+                }
+            }, 20);
+        }
+
+        updateBtn.addEventListener('click', () => {
+            // Glitch UI
+            document.body.classList.add('glitch-active');
+            AudioEngine.playGlitch();
+            updateBtn.textContent = "UPDATING...";
+            
+            // Start Warp
+            VisualEngine.init();
+            document.getElementById('world').style.opacity = '1';
+            VisualEngine.warpSpeed = true;
+
+            setTimeout(() => {
+                document.getElementById('terminal').style.display = 'none';
+                document.body.classList.remove('glitch-active');
+                VisualEngine.warpSpeed = false;
+                document.getElementById('overlay').style.opacity = '1';
+                
+                // Auto fireworks
+                setInterval(() => {
+                    VisualEngine.addFirework((Math.random()-0.5)*60, (Math.random()-0.5)*40, (Math.random()-0.5)*40);
+                }, 800);
+                VisualEngine.addFirework(0,0,0);
+            }, 2000);
+        });
+
+        window.manualFirework = function() {
+            VisualEngine.addFirework((Math.random()-0.5)*50, (Math.random()-0.5)*30, (Math.random()-0.5)*20 + 20);
+        }
+
+        document.addEventListener('mousedown', (e) => {
+             if(document.getElementById('overlay').style.opacity === '1' && e.target.tagName !== 'BUTTON') {
+                 manualFirework();
+             }
+        });
+    </script>
+</body>
+</html>
+
